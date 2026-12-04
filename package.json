@@ -1,0 +1,22 @@
+{
+  "name": "orchestator-service",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/yasserelkhatibi/orquestator-service#readme",
+  "bugs": {
+    "url": "https://github.com/yasserelkhatibi/orquestator-service/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yasserelkhatibi/orquestator-service.git"
+  },
+  "type": "commonjs",
+  "main": "server",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
