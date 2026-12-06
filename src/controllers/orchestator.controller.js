@@ -1,22 +1,39 @@
-
+const orchestatorService = require('../services/orchestator.service');
 
 function health(req, res) {
 
     res.status(200).json({
         status: 'ok',
-        service: 'orchestator-service'
+        service: 'orchestrator-service'
     });
 }
 
 async function exec(req, res) {
 
-        res.status(201).json({
+    try {
 
-            "dataId": "6772c1f3e2a0b12345678901",
-            "predictionId": "ab98fa03c1d0e12345678901",
-            "prediction": 132.7,
-            "timestamp": "2025-11-19T10:00:02.123Z"
+        // Permite propagar un id de correlación desde el cliente para trazar
+        // la petición por los logs de los tres microservicios.
+        const correlationId = req.get('x-correlation-id');
+
+        const resultado = await orchestatorService.execute(correlationId);
+
+        res.status(200).json(resultado);
+
+    } catch (error) {
+
+        console.error('Error en la orquestación:', error.message);
+
+        const status = error.status === 502 || error.status === 504
+            ? error.status
+            : 500;
+
+        res.status(status).json({
+            error: status === 500
+                ? 'Error interno del orquestador'
+                : error.message
         });
+    }
 }
 
 module.exports = {

@@ -21,8 +21,9 @@ Sigue la misma arquitectura modular por capas que el resto de microservicios (`r
 2. **Controlador (`src/controllers/orchestator.controller.js`):** recibe la petición HTTP del cliente, delega la ejecución en el servicio de orquestación y gestiona la respuesta o los códigos de error (`502 Bad Gateway`, `504 Gateway Timeout`, `500 Internal Server Error`).
 3. **Servicio de orquestación (`src/services/orchestator.service.js`):** coordina las llamadas HTTP internas:
    * Paso 1: realiza `POST` a `ACQUISITION_URL` (`http://acquisition-service:3001/samples`) para obtener `{ dataId, features }`.
-   * Paso 2: realiza `POST` a `PREDICTION_URL` (`http://prediction-service:3002/predictions`) enviando `{ features, meta: { dataId, source: "orchestrator", correlationId } }`.
+   * Paso 2: realiza `POST` a `PREDICTION_URL` (`http://prediction-service:3002/predictions`) enviando `{ features, dataId, meta: { dataId, source: "orchestrator", correlationId } }`. El `dataId` también se envía en la raíz por compatibilidad con la implementación actual de `prediction-service`.
    * Paso 3: combina los identificadores y la predicción en la respuesta final para el cliente.
+   * Manejo de errores: cada llamada interna usa un timeout configurable (`REQUEST_TIMEOUT_MS`, 15000 ms por defecto). Si un servicio no responde a tiempo se devuelve `504 Gateway Timeout`; si falla, responde con un estado de error o devuelve datos inválidos, `502 Bad Gateway`. El `correlationId` se puede recibir en la cabecera `x-correlation-id` y se propaga a los servicios internos.
 
 ---
 
